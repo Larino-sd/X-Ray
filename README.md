@@ -3,350 +3,728 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام التشخيص الذكي - Larino AI</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;800&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-
+    <title>التشخيص الذكي للالتهاب الرئوي | Teachable Machine</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary-glow: #00f2ff;
-            --secondary-glow: #7000ff;
-            --bg-dark: #050a14;
-            --glass-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --text-main: #ffffff;
-            --text-muted: #a0a0a0;
-            --danger: #ff2a2a;
-            --success: #00ff88;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
 
         body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(145deg, #f0f7fc 0%, #e6f0f9 100%);
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.1) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.08) 0%, transparent 40%);
+            padding: 20px;
+            color: #1e3c5c;
         }
 
-        .grid-bg {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image: 
-                linear-gradient(var(--glass-border) 1px, transparent 1px),
-                linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
-            background-size: 50px 50px;
-            opacity: 0.1;
-            z-index: -1;
-            animation: moveGrid 20s linear infinite;
-        }
-
-        @keyframes moveGrid {
-            0% { transform: translateY(0) rotateX(20deg); }
-            100% { transform: translateY(50px) rotateX(20deg); }
-        }
-
-        .container {
-            width: 90%;
-            max-width: 1000px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-            position: relative;
-            z-index: 10;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 30px;
-        }
-
-        @media (min-width: 768px) { .container { grid-template-columns: 1.2fr 0.8fr; } }
-
-        header { grid-column: 1 / -1; text-align: center; margin-bottom: 20px; }
-
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(90deg, #fff, var(--primary-glow));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-        }
-
-        .subtitle { color: var(--text-muted); font-size: 1rem; font-weight: 300; }
-
-        .webcam-section {
-            position: relative;
-            background: #000;
-            border-radius: 16px;
+        .medical-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0, 35, 65, 0.15), 0 8px 20px rgba(0, 60, 110, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
             overflow: hidden;
-            border: 1px solid rgba(0, 242, 255, 0.3);
-            box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
-            min-height: 300px;
+            padding: 30px;
+        }
+
+        /* Header with medical theme */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0b4b7a;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 4px rgba(0,70,120,0.1);
+        }
+
+        .header h1 i {
+            color: #2a86da;
+            margin-left: 15px;
+            font-size: 3rem;
+            background: white;
+            padding: 10px;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,110,255,0.2);
+        }
+
+        .subhead {
+            font-size: 1.3rem;
+            color: #2d628b;
+            background: rgba(255,255,255,0.7);
+            display: inline-block;
+            padding: 8px 30px;
+            border-radius: 60px;
+            margin-top: 15px;
+            font-weight: 400;
+            border: 1px solid #cbe4f5;
+        }
+
+        /* Main grid layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* Card style */
+        .card {
+            background: white;
+            border-radius: 36px;
+            padding: 30px 25px;
+            box-shadow: 0 15px 30px rgba(19, 66, 105, 0.1);
+            border: 1px solid rgba(160, 210, 255, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 40px rgba(0, 87, 151, 0.15);
+        }
+
+        .card-title {
             display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* تعديل: الماسح مخفي افتراضياً */
-        .scanner-line {
-            display: none; /* مخفي في البداية */
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 2px;
-            background: var(--primary-glow);
-            box-shadow: 0 0 10px var(--primary-glow), 0 0 20px var(--primary-glow);
-            z-index: 5;
-        }
-
-        /* كلاس جديد لتفعيل الحركة */
-        .scanner-active {
-            display: block !important;
-            animation: scan 3s ease-in-out infinite;
-        }
-
-        @keyframes scan {
-            0% { top: 0%; opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { top: 100%; opacity: 0; }
-        }
-
-        .webcam-placeholder {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            display: flex;
-            flex-direction: column;
             align-items: center;
             gap: 10px;
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: #15507b;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #d4e8fc;
+            padding-bottom: 15px;
+        }
+
+        .card-title i {
+            background: #d4e8fc;
+            padding: 12px;
+            border-radius: 50%;
+            color: #0d6efd;
+            font-size: 1.5rem;
+        }
+
+        /* Input area styles */
+        .file-upload-area {
+            border: 3px dashed #b8d9f0;
+            border-radius: 30px;
+            padding: 40px 20px;
             text-align: center;
-            padding: 20px;
+            background: #f8fcff;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
         }
 
-        #webcam-container canvas { width: 100% !important; height: 100% !important; object-fit: cover; }
-
-        .results-section { display: flex; flex-direction: column; gap: 20px; }
-
-        .status-card {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 12px;
-            padding: 15px;
-            border-left: 3px solid var(--primary-glow);
+        .file-upload-area:hover {
+            border-color: #2a86da;
+            background: #eff7ff;
         }
 
-        .status-title { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
-        .diagnosis-text { font-size: 1.5rem; font-weight: bold; color: #fff; min-height: 40px; }
+        .file-upload-area i {
+            font-size: 4rem;
+            color: #2a86da;
+            opacity: 0.7;
+            margin-bottom: 15px;
+        }
 
-        .label-container { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
-        .label-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; }
-        .progress-track { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; }
-        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow)); border-radius: 4px; transition: width 0.3s; }
+        .file-upload-area p {
+            font-size: 1.3rem;
+            color: #1e5a88;
+        }
 
-        .controls { grid-column: 1 / -1; display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
+        .file-upload-area small {
+            color: #6c8fb0;
+            font-size: 1rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .video-container {
+            width: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #1a2e40;
+            aspect-ratio: 1/1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid #aac9e6;
+        }
+
+        #video, #canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
 
         .btn {
-            background: transparent;
-            color: var(--primary-glow);
-            border: 1px solid var(--primary-glow);
-            padding: 12px 30px;
-            font-family: 'Tajawal', sans-serif;
-            font-size: 1rem;
-            border-radius: 50px;
+            border: none;
+            background: linear-gradient(145deg, #e1efff, #cde4fe);
+            color: #0b4b7a;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 16px 30px;
+            border-radius: 60px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
+            transition: all 0.2s;
+            flex: 1 1 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 5px 15px rgba(0,50,90,0.1);
         }
-        .btn:hover { background: var(--primary-glow); color: #000; box-shadow: 0 0 20px var(--primary-glow); }
 
-        footer { margin-top: 50px; text-align: center; width: 100%; padding-bottom: 20px; }
-        .disclaimer { background: rgba(255, 42, 42, 0.1); border: 1px solid rgba(255, 42, 42, 0.2); color: #ffaaaa; padding: 10px 20px; border-radius: 8px; font-size: 0.85rem; display: inline-block; margin-bottom: 15px; }
-        .credits { font-size: 0.9rem; color: var(--text-muted); }
-        .credits span { color: var(--primary-glow); }
+        .btn-primary {
+            background: linear-gradient(145deg, #1d6fb0, #15558a);
+            color: white;
+            box-shadow: 0 8px 20px rgba(21, 85, 138, 0.3);
+        }
 
-        @media (max-width: 600px) {
-            .container { padding: 20px; width: 95%; }
-            h1 { font-size: 1.8rem; }
-            .controls { flex-direction: column; width: 100%; }
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #227bc4, #1961a0);
+            transform: scale(1.02);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Preview section */
+        .preview-container {
+            margin: 25px 0;
+            background: #f0f6fd;
+            border-radius: 28px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .preview-title {
+            font-size: 1.4rem;
+            color: #15568a;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(0,30,60,0.2);
+            border: 4px solid white;
+        }
+
+        .preview-placeholder {
+            background: #dcebf9;
+            height: 200px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #477aa5;
+            font-size: 1.3rem;
+            gap: 15px;
+        }
+
+        /* Results area */
+        .results-card {
+            background: white;
+            border-radius: 36px;
+            padding: 30px;
+            box-shadow: 0 15px 30px rgba(19, 66, 105, 0.1);
+            border: 1px solid rgba(160, 210, 255, 0.3);
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #15507b;
+            margin-bottom: 30px;
+        }
+
+        .results-header i {
+            background: #d4e8fc;
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        .class-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            background: #f1f8ff;
+            padding: 15px 20px;
+            border-radius: 50px;
+            border: 1px solid #cde0f0;
+        }
+
+        .class-name {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #15568a;
+        }
+
+        .confidence-bar-container {
+            width: 60%;
+            height: 30px;
+            background: #d4e0ea;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .confidence-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2a86da, #64b5f6);
+            border-radius: 30px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .confidence-percent {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0a4c78;
+            min-width: 80px;
+            text-align: left;
+        }
+
+        .diagnosis-tag {
+            background: #e9f2fa;
+            padding: 15px 25px;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            color: #1b5a8c;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            border: 1px solid #add3f2;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            color: #6183a5;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.6);
+            padding: 15px;
+            border-radius: 60px;
+        }
+
+        .loader {
+            border: 5px solid #e5f0ff;
+            border-top: 5px solid #1d6fb0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2rem; }
         }
     </style>
 </head>
 <body>
-
-    <div class="grid-bg"></div>
-
-    <div class="container">
-        <header>
-            <h1>الماسح الطبي الذكي</h1>
-            <p class="subtitle">نظام الكشف المبكر عن الالتهاب الرئوي باستخدام الذكاء الاصطناعي</p>
-        </header>
-
-        <div class="webcam-section">
-            <div class="scanner-line" id="scanner"></div>
-            <div id="webcam-container"></div>
-            <div class="webcam-placeholder" id="placeholder">
-                <i style="font-size: 2rem; margin-bottom: 10px;">📷</i>
-                <span>النظام في وضع الاستعداد.<br>اضغط "تشغيل النظام" للبدء.</span>
+    <div class="medical-card">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-lungs"></i> 
+                كاشف الالتهاب الرئوي الذكي
+            </h1>
+            <div class="subhead">
+                <i class="fas fa-microchip"></i> 
+                مدعوم بتقنية Teachable Machine
             </div>
         </div>
 
-        <div class="results-section">
-            <div class="status-card">
-                <div class="status-title">التشخيص الحالي</div>
-                <div class="diagnosis-text" id="main-diagnosis">في الانتظار...</div>
+        <!-- Main content grid -->
+        <div class="main-grid">
+            <!-- Right side: Input options -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-upload"></i>
+                    <span>تحميل صورة الأشعة</span>
+                </div>
+                
+                <!-- Upload from file -->
+                <div class="file-upload-area" id="fileUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>انقر أو اسحب صورة الأشعة السينية</p>
+                    <small>يدعم PNG, JPG, JPEG</small>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <!-- Camera option -->
+                <div class="camera-controls">
+                    <div class="video-container">
+                        <video id="video" autoplay playsinline style="display: none;"></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="preview-placeholder" id="cameraPlaceholder">
+                            <i class="fas fa-camera"></i>
+                            <span>الكاميرا غير مفعلة</span>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" id="startCameraBtn"><i class="fas fa-camera"></i> تشغيل الكاميرا</button>
+                        <button class="btn" id="captureBtn" disabled><i class="fas fa-camera-retro"></i> التقاط صورة</button>
+                        <button class="btn" id="stopCameraBtn" disabled><i class="fas fa-stop-circle"></i> إيقاف</button>
+                    </div>
+                </div>
+
+                <!-- Preview area -->
+                <div class="preview-container">
+                    <div class="preview-title">
+                        <i class="fas fa-eye"></i> معاينة الصورة
+                    </div>
+                    <div id="previewContent">
+                        <div class="preview-placeholder">
+                            <i class="fas fa-image"></i>
+                            <span>لم يتم اختيار صورة بعد</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="button-group">
+                    <button class="btn btn-primary" id="analyzeBtn" disabled>
+                        <i class="fas fa-stethoscope"></i> تحليل الصورة
+                    </button>
+                    <button class="btn" id="resetBtn">
+                        <i class="fas fa-redo-alt"></i> إعادة تعيين
+                    </button>
+                </div>
             </div>
 
-            <div class="status-card">
-                <div class="status-title">تحليل البيانات (الاحتمالات)</div>
-                <div class="label-container" id="label-container"></div>
-            </div>
-        </div>
+            <!-- Left side: Results -->
+            <div class="results-card">
+                <div class="results-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>نتائج التحليل</span>
+                </div>
 
-        <div class="controls">
-            <button class="btn" type="button" onclick="init()">تشغيل النظام</button>
+                <!-- Dynamic results will be injected here -->
+                <div id="resultsContainer">
+                    <div class="class-row">
+                        <span class="class-name" id="className0">... جاري التحميل</span>
+                        <div class="confidence-bar-container">
+                            <div class="confidence-bar" id="bar0" style="width:0%"></div>
+                        </div>
+                        <span class="confidence-percent" id="pct0">0%</span>
+                    </div>
+                    <div class="class-row">
+                        <span class="class-name" id="className1">... جاري التحميل</span>
+                        <div class="confidence-bar-container">
+                            <div class="confidence-bar" id="bar1" style="width:0%"></div>
+                        </div>
+                        <span class="confidence-percent" id="pct1">0%</span>
+                    </div>
+                    <div id="extraClasses" style="display: none;"></div> <!-- for extra classes if any -->
+                </div>
+
+                <!-- Diagnosis interpretation -->
+                <div class="diagnosis-tag" id="diagnosisMessage">
+                    <i class="fas fa-info-circle"></i>
+                    <span>انتظر حتى يتم تحميل النموذج...</span>
+                </div>
+                <div class="footer-note">
+                    <i class="fas fa-shield-alt"></i> هذه أداة مساعدة وليست تشخيصًا نهائيًا. استشر طبيبك دائمًا.
+                </div>
+            </div>
         </div>
     </div>
 
-    <footer>
-        <div class="disclaimer">⚠ تنبيه: هذا النموذج لا يستطيع العمل في البيئة المفتوحة بكل دقة.</div>
-        <div class="credits">تصميم <span style="font-family: 'Courier New';">larino</span></div>
-    </footer>
+    <!-- Load TensorFlow and TM libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 
-    <script type="text/javascript">
-        const URL = "https://teachablemachine.withgoogle.com/models/vzu4MxAHn/";
-        let model, webcam, labelContainer, maxPredictions;
-        let isRunning = false;
+    <script>
+        (function() {
+            // Configuration
+            const modelURL = 'https://teachablemachine.withgoogle.com/models/vzu4MxAHn/';
+            // TM typically uses model.json and metadata.json
+            // We'll let tmImage.load handle the full URL
+            let model, maxPredictions;
+            let isModelLoaded = false;
+            
+            // DOM elements
+            const fileInput = document.getElementById('fileInput');
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const startCameraBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const stopCameraBtn = document.getElementById('stopCameraBtn');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const previewContent = document.getElementById('previewContent');
+            const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+            const className0 = document.getElementById('className0');
+            const className1 = document.getElementById('className1');
+            const bar0 = document.getElementById('bar0');
+            const bar1 = document.getElementById('bar1');
+            const pct0 = document.getElementById('pct0');
+            const pct1 = document.getElementById('pct1');
+            const diagnosisMessage = document.getElementById('diagnosisMessage').querySelector('span');
+            const extraClassesDiv = document.getElementById('extraClasses');
 
-        async function init() {
-            if (isRunning) return;
+            // State
+            let currentImage = null; // HTMLImageElement or null
+            let stream = null;
+            let isCameraActive = false;
 
-            const placeholder = document.getElementById('placeholder');
-            const scanner = document.getElementById('scanner');
-            const mainDiagnosis = document.getElementById('main-diagnosis');
-
-            placeholder.innerHTML = "<span>جاري طلب صلاحيات الكاميرا والاتصال بالسيرفر...</span>";
-            mainDiagnosis.innerText = "جاري التحضير...";
-
-            const modelURL = URL + "model.json";
-            const metadataURL = URL + "metadata.json";
-
-            try {
-                model = await tmImage.load(modelURL, metadataURL);
-                maxPredictions = model.getTotalClasses();
-
-                const flip = true;
-                webcam = new tmImage.Webcam(400, 400, flip);
-                await webcam.setup();
-                await webcam.play();
-                
-                isRunning = true;
-                window.requestAnimationFrame(loop);
-
-                placeholder.style.display = 'none';
-                document.getElementById("webcam-container").appendChild(webcam.canvas);
-                
-                // تفعيل الماسح الضوئي هنا فقط بعد نجاح الكاميرا
-                scanner.classList.add('scanner-active');
-
-                labelContainer = document.getElementById("label-container");
-                labelContainer.innerHTML = "";
-
-                for (let i = 0; i < maxPredictions; i++) {
-                    let className = model.getClassLabels()[i]; 
-                    let displayName = className;
-                    if(className.toLowerCase().includes("pneumonia")) displayName = "التهاب رئوي (Pneumonia)";
-                    if(className.toLowerCase().includes("normal")) displayName = "سليم (Normal)";
-
-                    let div = document.createElement("div");
-                    div.className = "label-item";
-                    div.innerHTML = `
-                        <div class="label-header"><span>${displayName}</span><span id="percent-${i}">0%</span></div>
-                        <div class="progress-track"><div class="progress-bar" id="bar-${i}"></div></div>
-                    `;
-                    labelContainer.appendChild(div);
-                }
-
-            } catch (error) {
-                console.error(error);
-                // رسالة خطأ واضحة للمستخدم
-                placeholder.innerHTML = `
-                    <span style='color:var(--danger); font-weight:bold;'>❌ خطأ في النظام</span>
-                    <span style='font-size:0.8rem; margin-top:5px;'>
-                        لا يمكن تشغيل الكاميرا من الملفات مباشرة.<br>
-                        يجب رفع الصفحة على استضافة (مثل Netlify)<br>
-                        أو استخدام سيرفر محلي (Localhost).
-                    </span>
-                `;
-                mainDiagnosis.innerText = "خطأ في الاتصال";
-                mainDiagnosis.style.color = "var(--danger)";
-            }
-        }
-
-        async function loop() {
-            webcam.update();
-            await predict();
-            window.requestAnimationFrame(loop);
-        }
-
-        async function predict() {
-            const prediction = await model.predict(webcam.canvas);
-            let highestProb = 0;
-            let bestClassName = "";
-
-            for (let i = 0; i < maxPredictions; i++) {
-                const probability = prediction[i].probability.toFixed(2);
-                const percentage = (probability * 100).toFixed(0) + "%";
-                
-                document.getElementById(`percent-${i}`).innerText = percentage;
-                document.getElementById(`bar-${i}`).style.width = percentage;
-                
-                const barElement = document.getElementById(`bar-${i}`);
-                if (prediction[i].probability > 0.8) {
-                    barElement.style.background = "var(--primary-glow)";
-                    barElement.style.boxShadow = "0 0 15px var(--primary-glow)";
-                } else {
-                    barElement.style.background = "rgba(255,255,255,0.2)";
-                    barElement.style.boxShadow = "none";
-                }
-
-                if (prediction[i].probability > highestProb) {
-                    highestProb = prediction[i].probability;
-                    let rawName = prediction[i].className;
-                    if(rawName.toLowerCase().includes("pneumonia")) {
-                        bestClassName = "⚠ اشتباه التهاب رئوي";
-                        document.getElementById('main-diagnosis').style.color = "var(--danger)";
-                    } else if(rawName.toLowerCase().includes("normal")) {
-                        bestClassName = "✔ الحالة سليمة";
-                        document.getElementById('main-diagnosis').style.color = "var(--success)";
+            // Load the model immediately
+            async function loadModel() {
+                try {
+                    diagnosisMessage.innerText = 'جاري تحميل نموذج الذكاء الاصطناعي...';
+                    // Use tmImage.load which expects the URL to the model.json (without metadata.json)
+                    // For TM, modelURL should point to the folder containing model.json and metadata.json
+                    model = await tmImage.load(modelURL + 'model.json', modelURL + 'metadata.json');
+                    maxPredictions = model.getTotalClasses();
+                    
+                    // Update class names dynamically from metadata
+                    const metadata = await fetch(modelURL + 'metadata.json').then(r => r.json());
+                    const classNames = metadata.labels; // array of class names
+                    
+                    // Display class names
+                    if (classNames.length >= 2) {
+                        className0.innerText = classNames[0];
+                        className1.innerText = classNames[1];
                     } else {
-                        bestClassName = rawName;
-                        document.getElementById('main-diagnosis').style.color = "#fff";
+                        // Fallback
+                        className0.innerText = 'الفئة الأولى';
+                        className1.innerText = 'الفئة الثانية';
                     }
+
+                    // If there are more than 2 classes, create rows for them
+                    for (let i = 2; i < classNames.length; i++) {
+                        const row = document.createElement('div');
+                        row.className = 'class-row';
+                        row.id = `classRow${i}`;
+                        row.innerHTML = `
+                            <span class="class-name" id="className${i}">${classNames[i]}</span>
+                            <div class="confidence-bar-container">
+                                <div class="confidence-bar" id="bar${i}" style="width:0%"></div>
+                            </div>
+                            <span class="confidence-percent" id="pct${i}">0%</span>
+                        `;
+                        document.getElementById('resultsContainer').appendChild(row);
+                    }
+
+                    isModelLoaded = true;
+                    diagnosisMessage.innerText = 'النموذج جاهز. حمّل صورة للتحليل.';
+                } catch (error) {
+                    console.error('Model loading error:', error);
+                    diagnosisMessage.innerText = 'فشل تحميل النموذج. تأكد من الاتصال وحاول مجددًا.';
                 }
             }
 
-            if (highestProb > 0.60) {
-                document.getElementById('main-diagnosis').innerText = bestClassName;
-            } else {
-                document.getElementById('main-diagnosis').innerText = "تحليل الصورة...";
-                document.getElementById('main-diagnosis').style.color = "var(--text-muted)";
+            // Predict from image element
+            async function predict(imageElement) {
+                if (!isModelLoaded || !model) {
+                    alert('النموذج لا يزال قيد التحميل، انتظر قليلاً.');
+                    return;
+                }
+
+                diagnosisMessage.innerText = 'جاري التحليل...';
+                // Disable analyze button during prediction
+                analyzeBtn.disabled = true;
+
+                try {
+                    const prediction = await model.predict(imageElement);
+                    
+                    // Update bars and percentages
+                    for (let i = 0; i < prediction.length; i++) {
+                        const bar = document.getElementById(`bar${i}`);
+                        const pct = document.getElementById(`pct${i}`);
+                        if (bar && pct) {
+                            const confidence = (prediction[i].probability * 100).toFixed(2);
+                            bar.style.width = confidence + '%';
+                            pct.innerText = confidence + '%';
+                        }
+                    }
+
+                    // Find the class with highest confidence
+                    let maxIdx = 0;
+                    for (let i = 1; i < prediction.length; i++) {
+                        if (prediction[i].probability > prediction[maxIdx].probability) {
+                            maxIdx = i;
+                        }
+                    }
+
+                    // Get class names from displayed text
+                    const topClass = document.getElementById(`className${maxIdx}`)?.innerText || 'غير معروف';
+                    const topConf = (prediction[maxIdx].probability * 100).toFixed(1);
+
+                    // Customize message based on class name (you can adapt)
+                    if (topClass.includes('Pneumonia') || topClass.includes('التهاب')) {
+                        diagnosisMessage.innerText = `🔴 التشخيص المحتمل: التهاب رئوي (نسبة الثقة ${topConf}%)`;
+                    } else if (topClass.includes('Normal') || topClass.includes('طبيعي')) {
+                        diagnosisMessage.innerText = `🟢 التشخيص المحتمل: طبيعي (نسبة الثقة ${topConf}%)`;
+                    } else {
+                        diagnosisMessage.innerText = `🔵 النتيجة: ${topClass} (${topConf}%)`;
+                    }
+
+                } catch (error) {
+                    console.error('Prediction error:', error);
+                    diagnosisMessage.innerText = 'حدث خطأ أثناء التحليل. حاول مرة أخرى.';
+                } finally {
+                    analyzeBtn.disabled = false;
+                }
             }
-        }
+
+            // Handle file selection
+            fileUploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // Display preview
+                            previewContent.innerHTML = `<img src="${event.target.result}" id="imagePreview" style="max-width:100%; max-height:300px; border-radius:24px;">`;
+                            currentImage = img; // store the image element
+                            analyzeBtn.disabled = false;
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Camera functions
+            startCameraBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    cameraPlaceholder.style.display = 'none';
+                    await video.play();
+                    isCameraActive = true;
+                    captureBtn.disabled = false;
+                    stopCameraBtn.disabled = false;
+                    startCameraBtn.disabled = true;
+                } catch (error) {
+                    alert('تعذر الوصول إلى الكاميرا. تأكد من الإذن.');
+                }
+            });
+
+            captureBtn.addEventListener('click', () => {
+                if (!isCameraActive) return;
+                
+                // Set canvas dimensions to video dimensions
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Convert to image
+                const img = new Image();
+                img.onload = () => {
+                    // Display preview
+                    previewContent.innerHTML = `<img src="${img.src}" id="imagePreview" style="max-width:100%; max-height:300px; border-radius:24px;">`;
+                    currentImage = img;
+                    analyzeBtn.disabled = false;
+                };
+                img.src = canvas.toDataURL('image/png');
+            });
+
+            stopCameraBtn.addEventListener('click', () => {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                video.style.display = 'none';
+                cameraPlaceholder.style.display = 'flex';
+                isCameraActive = false;
+                captureBtn.disabled = true;
+                stopCameraBtn.disabled = true;
+                startCameraBtn.disabled = false;
+            });
+
+            // Analyze button click
+            analyzeBtn.addEventListener('click', () => {
+                if (currentImage) {
+                    predict(currentImage);
+                } else {
+                    alert('يرجى اختيار صورة أولاً.');
+                }
+            });
+
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                // Clear file input
+                fileInput.value = '';
+                // Reset preview
+                previewContent.innerHTML = `<div class="preview-placeholder"><i class="fas fa-image"></i><span>لم يتم اختيار صورة بعد</span></div>`;
+                currentImage = null;
+                analyzeBtn.disabled = true;
+                
+                // Reset bars
+                for (let i = 0; i < maxPredictions || 2; i++) {
+                    const bar = document.getElementById(`bar${i}`);
+                    const pct = document.getElementById(`pct${i}`);
+                    if (bar) bar.style.width = '0%';
+                    if (pct) pct.innerText = '0%';
+                }
+                diagnosisMessage.innerText = 'النموذج جاهز. حمّل صورة للتحليل.';
+            });
+
+            // Initialize by loading model
+            loadModel();
+        })();
     </script>
 </body>
 </html>
-# X-Ray
